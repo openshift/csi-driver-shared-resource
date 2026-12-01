@@ -25,10 +25,10 @@ func TestBuildTLSConfigFromFlags(t *testing.T) {
 		wantErr             bool
 	}{
 		{
-			name:             "empty minVersion flag returns error (strict TLS adherence)",
+			name:             "empty minVersion flag returns VersionTLS12",
 			minVersionFlag:   "",
 			cipherSuitesFlag: "",
-			wantErr:          true,
+			wantMinVersion:   cryptotls.VersionTLS12,
 		},
 		{
 			name:             "TLS 1.2 with cipher suites",
