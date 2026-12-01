@@ -11,22 +11,23 @@ import (
 // parseTLSVersion converts TLS version strings to crypto/tls constants.
 // Accepts both short forms (1.0-1.3) and long forms (VersionTLS10-13) for compatibility.
 func parseTLSVersion(v string) (uint16, error) {
-	versions := map[string]uint16{
-		// Short forms (like Shipwright)
-		"1.0": tls.VersionTLS10,
-		"1.1": tls.VersionTLS11,
-		"1.2": tls.VersionTLS12,
-		"1.3": tls.VersionTLS13,
-		// Long forms
-		"VersionTLS10": tls.VersionTLS10,
-		"VersionTLS11": tls.VersionTLS11,
-		"VersionTLS12": tls.VersionTLS12,
-		"VersionTLS13": tls.VersionTLS13,
+	v = strings.TrimSpace(v)
+	if v == "" {
+		return tls.VersionTLS12, nil
 	}
-	if ver, ok := versions[v]; ok {
-		return ver, nil
+
+	switch v {
+	case "1.0", "VersionTLS10":
+		return tls.VersionTLS10, nil
+	case "1.1", "VersionTLS11":
+		return tls.VersionTLS11, nil
+	case "1.2", "VersionTLS12":
+		return tls.VersionTLS12, nil
+	case "1.3", "VersionTLS13":
+		return tls.VersionTLS13, nil
+	default:
+		return 0, fmt.Errorf("invalid --tls-min-version %q (allowed: 1.0 [VersionTLS10], 1.1 [VersionTLS11], 1.2 [VersionTLS12], 1.3 [VersionTLS13])", v)
 	}
-	return 0, fmt.Errorf("invalid --tls-min-version %q (allowed: 1.0-1.3 or VersionTLS10-13)", v)
 }
 
 // parseCurvePreferences converts curve names to crypto/tls.CurveID constants.
@@ -35,13 +36,13 @@ func parseTLSVersion(v string) (uint16, error) {
 func parseCurvePreferences(curveNames []string) []tls.CurveID {
 	curveMap := map[string]tls.CurveID{
 		// OCP TLSGroup enum values (from openshift/api PR #2583)
-		"X25519":              tls.X25519,
-		"X25519MLKEM768":      tls.X25519MLKEM768,
-		"SecP256r1MLKEM768":   tls.SecP256r1MLKEM768,
-		"SecP384r1MLKEM1024":  tls.SecP384r1MLKEM1024,
-		"secp256r1":           tls.CurveP256,
-		"secp384r1":           tls.CurveP384,
-		"secp521r1":           tls.CurveP521,
+		"X25519":             tls.X25519,
+		"X25519MLKEM768":     tls.X25519MLKEM768,
+		"SecP256r1MLKEM768":  tls.SecP256r1MLKEM768,
+		"SecP384r1MLKEM1024": tls.SecP384r1MLKEM1024,
+		"secp256r1":          tls.CurveP256,
+		"secp384r1":          tls.CurveP384,
+		"secp521r1":          tls.CurveP521,
 		// Go crypto/tls names
 		"CurveP256": tls.CurveP256,
 		"CurveP384": tls.CurveP384,
@@ -104,10 +105,6 @@ func mapCipherSuites(names []string) []uint16 {
 func BuildTLSConfigFromFlags(minVersionFlag, cipherSuitesFlag, curvePreferencesFlag string) (*tls.Config, error) {
 	cfg := &tls.Config{}
 
-	// Parse minimum TLS version - REQUIRED for strict TLS adherence
-	if minVersionFlag == "" {
-		return nil, fmt.Errorf("--tls-min-version is required (must be injected by operator from cluster TLS profile)")
-	}
 	minVer, err := parseTLSVersion(minVersionFlag)
 	if err != nil {
 		return nil, err

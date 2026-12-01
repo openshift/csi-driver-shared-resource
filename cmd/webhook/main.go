@@ -58,7 +58,7 @@ func init() {
 	CmdWebhook.Flags().StringVar(&listenAddress, "listen", "0.0.0.0", "Listen address")
 	CmdWebhook.Flags().IntVar(&listenPort, "port", 5000, "Secure port that the webhook listens on")
 	CmdWebhook.Flags().BoolVar(&testHooks, "testHooks", false, "Test webhook URI uniqueness and quit")
-	CmdWebhook.Flags().StringVar(&tlsMinVersion, "tls-min-version", "", "Minimum TLS version (e.g., VersionTLS12)")
+	CmdWebhook.Flags().StringVar(&tlsMinVersion, "tls-min-version", "VersionTLS12", "Minimum TLS version (e.g., VersionTLS12)")
 	CmdWebhook.Flags().StringVar(&tlsCipherSuites, "tls-cipher-suites", "", "Comma-separated list of cipher suites in IANA format (e.g., TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256)")
 	CmdWebhook.Flags().StringVar(&tlsCurvePreferences, "tls-curve-preferences", "", "Comma-separated list of curve preferences (e.g., X25519,X25519MLKEM768,P-256)")
 }
