@@ -4,21 +4,22 @@ metadata:
   annotations:
     build.appstudio.openshift.io/repo: https://github.com/openshift/csi-driver-shared-resource?rev={{revision}}
     build.appstudio.redhat.com/commit_sha: '{{revision}}'
+    build.appstudio.redhat.com/pull_request_number: "{{pull_request_number}}"
     build.appstudio.redhat.com/target_branch: '{{target_branch}}'
     pipelinesascode.tekton.dev/max-keep-runs: "3"
     pipelinesascode.tekton.dev/on-cel-expression: |
       event == "pull_request" &&
-      target_branch == "master" &&
+      target_branch == "pipelines-1.25" &&
       (
         files.all.exists(x, x.matches('go.mod|go.sum|.konflux/shared-resource-webhook/Dockerfile')) ||
         files.all.exists(x, x.matches('cmd/webhook|pkg/config|pkg/webhook')) ||
-        files.all.exists(x, x.matches('.tekton/openshift-builds-shared-resource-webhook-pull-request.yaml'))
+        files.all.exists(x, x.matches('.tekton/shared-resource-csi-driver-webhook-pull-request.yaml'))
       )
   labels:
-    appstudio.openshift.io/application: openshift-builds
-    appstudio.openshift.io/component: openshift-builds-shared-resource-webhook
+    appstudio.openshift.io/application: openshift-pipelines-1-25
+    appstudio.openshift.io/component: shared-resource-csi-driver-webhook-1-25
     pipelines.appstudio.openshift.io/type: build
-  name: openshift-builds-shared-resource-webhook-on-pull-request
+  name: shared-resource-csi-driver-webhook-1-25-on-pull-request
   namespace: rh-openshift-builds-tenant
 spec:
   params:
@@ -27,7 +28,7 @@ spec:
   - name: revision
     value: '{{revision}}'
   - name: output-image
-    value: quay.io/redhat-user-workloads/rh-openshift-builds-tenant/openshift-builds-shared-resource-webhook:on-pr-{{revision}}
+    value: quay.io/redhat-user-workloads/rh-openshift-builds-tenant/shared-resource-csi-driver-webhook-1-25:on-pr-{{revision}}
   - name: image-expires-after
     value: 5d
   - name: dockerfile
@@ -54,7 +55,7 @@ spec:
       - name: pathInRepo
         value: /pipelines/konflux-build-multi-platform.yaml
   taskRunTemplate:
-    serviceAccountName: build-pipeline-openshift-builds-shared-resource-webhook
+    serviceAccountName: build-pipeline-shared-resource-csi-driver-webhook-1-25
   workspaces:
     - name: git-auth
       secret:
