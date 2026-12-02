@@ -3,50 +3,49 @@ kind: PipelineRun
 metadata:
   annotations:
     build.appstudio.openshift.io/repo: https://github.com/openshift/csi-driver-shared-resource?rev={{revision}}
-    build.appstudio.redhat.com/commit_sha: "{{revision}}"
-    build.appstudio.redhat.com/target_branch: "{{target_branch}}"
+    build.appstudio.redhat.com/commit_sha: '{{revision}}'
+    build.appstudio.redhat.com/target_branch: '{{target_branch}}'
     pipelinesascode.tekton.dev/max-keep-runs: "3"
     pipelinesascode.tekton.dev/on-cel-expression: |
       event == "push" &&
-      target_branch == "master" &&
+      target_branch == "builds-1.10" &&
       (
-        files.all.exists(x, x.matches('go.mod|go.sum|.konflux/shared-resource/Dockerfile')) ||
+        files.all.exists(x, x.matches('go.mod|go.sum|rpms.lock.yaml|.konflux/shared-resource/Dockerfile')) ||
         files.all.exists(x, x.matches('pkg/csidriver|pkg/config|pkg/cache|pkg/consts|pkg/controller|pkg/metrics|cmd/csidriver|cmd/util')) ||
-        files.all.exists(x, x.matches('.tekton/openshift-builds-shared-resource-push.yaml')) ||
-        files.all.exists(x, x.matches('rpms.in.yaml|rpms.lock.yaml|ubi.repo'))
+        files.all.exists(x, x.matches('.tekton/openshift-builds-shared-resource-push.yaml'))
       )
   labels:
-    appstudio.openshift.io/application: openshift-builds
-    appstudio.openshift.io/component: openshift-builds-shared-resource
+    appstudio.openshift.io/application: openshift-builds-1-10
+    appstudio.openshift.io/component: openshift-builds-shared-resource-1-10
     pipelines.appstudio.openshift.io/type: build
-  name: openshift-builds-shared-resource-on-push
+  name: openshift-builds-shared-resource-1-10-on-push
   namespace: rh-openshift-builds-tenant
 spec:
   params:
-    - name: git-url
-      value: "{{source_url}}"
-    - name: revision
-      value: "{{revision}}"
-    - name: output-image
-      value: quay.io/redhat-user-workloads/rh-openshift-builds-tenant/openshift-builds-shared-resource:{{revision}}
-    - name: dockerfile
-      value: .konflux/shared-resource/Dockerfile
-    - name: build-source-image
-      value: "true"
-    - name: hermetic
-      value: "true"
-    - name: prefetch-dev-package-managers
-      value: "true"
-    - name: build-platforms
-      value:
-        - linux/x86_64
-        - linux/arm64
-        - linux/ppc64le
-        - linux/s390x
-    - name: enable-package-registry-proxy
-      value: "true"
-    - name: prefetch-input
-      value: '{"packages": [{"type": "gomod"},{"type": "rpm"}]}'
+  - name: git-url
+    value: '{{source_url}}'
+  - name: revision
+    value: '{{revision}}'
+  - name: output-image
+    value: quay.io/redhat-user-workloads/rh-openshift-builds-tenant/openshift-builds-shared-resource-1-10:{{revision}}
+  - name: dockerfile
+    value: .konflux/shared-resource/Dockerfile
+  - name: build-source-image
+    value: "true"
+  - name: hermetic
+    value: "true"
+  - name: prefetch-dev-package-managers
+    value: "true"
+  - name: build-platforms
+    value:
+      - linux/x86_64
+      - linux/arm64
+      - linux/ppc64le
+      - linux/s390x
+  - name: enable-package-registry-proxy
+    value: "true"
+  - name: prefetch-input
+    value: '{"packages": [{"type": "gomod"},{"type": "rpm"}]}'
   pipelineRef:
     resolver: git
     params:
@@ -57,9 +56,9 @@ spec:
       - name: pathInRepo
         value: /pipelines/konflux-build-multi-platform.yaml
   taskRunTemplate:
-    serviceAccountName: build-pipeline-openshift-builds-shared-resource
+    serviceAccountName: build-pipeline-openshift-builds-shared-resource-1-10
   workspaces:
     - name: git-auth
       secret:
-        secretName: "{{ git_auth_secret }}"
+        secretName: '{{ git_auth_secret }}'
 status: {}
