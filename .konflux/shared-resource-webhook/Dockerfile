@@ -1,4 +1,4 @@
-FROM registry.redhat.io/ubi10/go-toolset@sha256:c468f485f6bdc8ba6b106d63d4019851eaf1912182f7e67ff1a185234d58ebf7 AS builder
+FROM registry.redhat.io/ubi9/go-toolset@sha256:03becdb9dd4e40dc65cd68fdf2c97e3a9ea513ef68990de6438ce67909c62d5d AS builder
 
 ENV GOEXPERIMENT=strictfipsruntime
 
@@ -6,29 +6,29 @@ COPY . .
 
 RUN rm -f /vendor/k8s.io/apimachinery/pkg/util/managedfields/pod.yaml
 
-RUN CGO_ENABLED=1 GO111MODULE=on go build -a -mod=vendor -buildvcs=false -ldflags="-s -w" -tags="strictfipsruntime" -o /tmp/openshift-builds-shared-resource-webhook ./cmd/webhook
+RUN CGO_ENABLED=1 GO111MODULE=on go build -a -mod=vendor -ldflags="-s -w" -tags="strictfipsruntime" -o /tmp/shared-resource-csi-driver-webhook ./cmd/webhook
 
-FROM registry.redhat.io/ubi10-minimal@sha256:04febb4a74cc9ef3eca05ef851d92957276cc6e82fe8cb1ee44abf5114d440d8
+FROM registry.redhat.io/ubi9/ubi-minimal-pqc@sha256:96833aa91862c13fe3a2df8c09c6321d5e71619bff1179ee1d71251174188c4a
 
 WORKDIR /
 
-COPY --from=builder /tmp/openshift-builds-shared-resource-webhook .
+COPY --from=builder /tmp/shared-resource-csi-driver-webhook .
 COPY LICENSE /licenses/
 
-ENTRYPOINT ["./openshift-builds-shared-resource-webhook"]
+ENTRYPOINT ["./shared-resource-csi-driver-webhook"]
 
 LABEL \
-	com.redhat.component="openshift-builds-shared-resource-webhook" \
-	cpe="cpe:/a:redhat:openshift_builds:1.9::el10" \
-	description="Red Hat OpenShift Builds CSI Driver Shared Resource Webhook" \
+	com.redhat.component="shared-resource-csi-driver-webhook" \
+	cpe="cpe:/a:redhat:openshift_pipelines:1.25::el9" \
+	description="Red Hat OpenShift Pipelines Shared Resource CSI Driver Webhook" \
 	distribution-scope="public" \
-	io.k8s.description="Red Hat OpenShift Builds CSI Driver Shared Resource Webhook" \
-	io.k8s.display-name="Red Hat OpenShift Builds Shared Resource Webhook" \
-	io.openshift.tags="builds,shared-resources,webhook,csi-driver" \
+	io.k8s.description="Red Hat OpenShift Pipelines Shared Resource CSI Driver Webhook" \
+	io.k8s.display-name="Red Hat OpenShift Pipelines Shared Resource CSI Driver Webhook" \
+	io.openshift.tags="pipelines,shared-resources,webhook,csi-driver" \
 	maintainer="openshift-builds@redhat.com" \
-	name="openshift-builds/csi-driver-shared-resource-webhook" \
+	name="openshift-pipelines/shared-resource-csi-driver-webhook-rhel9" \
 	release="1" \
-	summary="Red Hat OpenShift Builds Shared Resource Webhook" \
+	summary="Red Hat OpenShift Pipelines Shared Resource Webhook" \
 	url="https://github.com/openshift/csi-driver-shared-resource" \
 	vendor="Red Hat, Inc." \
-	version="v1.9.0"
+	version="v1.25.0"

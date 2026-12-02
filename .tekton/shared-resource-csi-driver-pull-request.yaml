@@ -4,22 +4,23 @@ metadata:
   annotations:
     build.appstudio.openshift.io/repo: https://github.com/openshift/csi-driver-shared-resource?rev={{revision}}
     build.appstudio.redhat.com/commit_sha: "{{revision}}"
+    build.appstudio.redhat.com/pull_request_number: "{{pull_request_number}}"
     build.appstudio.redhat.com/target_branch: "{{target_branch}}"
     pipelinesascode.tekton.dev/max-keep-runs: "3"
     pipelinesascode.tekton.dev/on-cel-expression: |
-      event == "push" &&
-      target_branch == "master" &&
+      event == "pull_request" &&
+      target_branch == "pipelines-1.25" &&
       (
         files.all.exists(x, x.matches('go.mod|go.sum|.konflux/shared-resource/Dockerfile')) ||
         files.all.exists(x, x.matches('pkg/csidriver|pkg/config|pkg/cache|pkg/consts|pkg/controller|pkg/metrics|cmd/csidriver|cmd/util')) ||
-        files.all.exists(x, x.matches('.tekton/openshift-builds-shared-resource-push.yaml')) ||
+        files.all.exists(x, x.matches('.tekton/shared-resource-csi-driver-pull-request.yaml')) ||
         files.all.exists(x, x.matches('rpms.in.yaml|rpms.lock.yaml|ubi.repo'))
       )
   labels:
-    appstudio.openshift.io/application: openshift-builds
-    appstudio.openshift.io/component: openshift-builds-shared-resource
+    appstudio.openshift.io/application: openshift-pipelines-1-25
+    appstudio.openshift.io/component: shared-resource-csi-driver-1-25
     pipelines.appstudio.openshift.io/type: build
-  name: openshift-builds-shared-resource-on-push
+  name: shared-resource-csi-driver-1-25-on-pull-request
   namespace: rh-openshift-builds-tenant
 spec:
   params:
@@ -28,7 +29,9 @@ spec:
     - name: revision
       value: "{{revision}}"
     - name: output-image
-      value: quay.io/redhat-user-workloads/rh-openshift-builds-tenant/openshift-builds-shared-resource:{{revision}}
+      value: quay.io/redhat-user-workloads/rh-openshift-builds-tenant/shared-resource-csi-driver-1-25:on-pr-{{revision}}
+    - name: image-expires-after
+      value: 5d
     - name: dockerfile
       value: .konflux/shared-resource/Dockerfile
     - name: build-source-image
@@ -41,8 +44,6 @@ spec:
       value:
         - linux/x86_64
         - linux/arm64
-        - linux/ppc64le
-        - linux/s390x
     - name: enable-package-registry-proxy
       value: "true"
     - name: prefetch-input
@@ -57,7 +58,7 @@ spec:
       - name: pathInRepo
         value: /pipelines/konflux-build-multi-platform.yaml
   taskRunTemplate:
-    serviceAccountName: build-pipeline-openshift-builds-shared-resource
+    serviceAccountName: build-pipeline-shared-resource-csi-driver-1-25
   workspaces:
     - name: git-auth
       secret:
