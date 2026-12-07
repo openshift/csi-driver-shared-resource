@@ -56,7 +56,7 @@ func coreTestBasicThenNoShareThenShare(testArgs *framework.TestArgs) {
 	testArgs.T.Logf("%s: adding share back for %s", time.Now().String(), testArgs.Name)
 
 	framework.CreateShare(testArgs)
-	testArgs.TestDuration = 2 * time.Minute 
+	testArgs.TestDuration = 2 * time.Minute
 	testArgs.SearchStringMissing = false
 	testArgs.SearchString = "invoker"
 	framework.ExecPod(testArgs)
